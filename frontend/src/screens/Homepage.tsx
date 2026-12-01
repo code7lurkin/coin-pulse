@@ -66,7 +66,7 @@ const Icon = ({ d }: { d: string }) => (
 export default function Home() {
     const { isAuthenticated } = useAuth();
 
-    const API_URL = import.meta.env.VITE_BACKEND_URL;
+    const API_URL = import.meta.env.BACKEND_URL;
 
     const {
         data: coins = [],
