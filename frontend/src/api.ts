@@ -1,4 +1,4 @@
-const API_URL = process.env.BACKEND_URL
+const API_URL = "https://backend-nine-iota-78.vercel.app";
 
 export const apiFetcher = async (
     endpoint : string,
