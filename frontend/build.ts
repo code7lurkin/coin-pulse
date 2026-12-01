@@ -9,7 +9,7 @@ const entrypoints = [...new Bun.Glob("src/**/*.html").scanSync()];
 
 const result = await Bun.build({
   entrypoints,
-  env: "VITE_*",
+  env: "BACKEND_*",
   outdir,
   plugins: [tailwind],
   minify: true,
