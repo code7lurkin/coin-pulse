@@ -1,4 +1,4 @@
-const API_URL = "https://backend-nine-iota-78.vercel.app";
+const API_URL = "https://coin-pulse-ebon-nine.vercel.app/";
 
 export const apiFetcher = async (
     endpoint : string,

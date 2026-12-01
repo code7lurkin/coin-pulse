@@ -66,7 +66,7 @@ const Icon = ({ d }: { d: string }) => (
 export default function Home() {
     const { isAuthenticated } = useAuth();
 
-    const API_URL = process.env.BACKEND_URL;
+    const API_URL = 'https://coin-pulse-ebon-nine.vercel.app/'
 
     const {
         data: coins = [],
