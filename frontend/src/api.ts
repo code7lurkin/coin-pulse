@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.BACKEND_URL
+const API_URL = process.env.BACKEND_URL
 
 export const apiFetcher = async (
     endpoint : string,
