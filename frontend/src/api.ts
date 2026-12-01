@@ -20,3 +20,5 @@ export const apiFetcher = async (
 
     return response;
 }
+
+export default API_URL;
