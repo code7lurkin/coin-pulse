@@ -326,9 +326,99 @@ export function Coins() {
                         ))}
                     </div>
 
-                    {/* Coin dropdown list */}
-                    <div className="grid gap-3">
+                    {/* Desktop market table */}
+                    <div className="hidden overflow-x-auto lg:block">
+                        <table className="w-full min-w-[1100px] border-separate border-spacing-y-2 text-left">
+                            <thead>
+                                <tr className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                                    <th scope="col" className="px-5 py-3">Asset</th>
+                                    <th scope="col" className="px-4 py-3 text-right">Price</th>
+                                    <th scope="col" className="px-4 py-3 text-right">24h</th>
+                                    <th scope="col" className="px-4 py-3 text-right">Volume (24h)</th>
+                                    <th scope="col" className="px-4 py-3 text-right">Market cap</th>
+                                    <th scope="col" className="px-5 py-3 text-right">Last 7 days</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {coinsLoading && Array.from({ length: 7 }).map((_, i) => (
+                                    <tr key={i}>
+                                        <td colSpan={6} className="px-5 py-5">
+                                            <div className="h-8 animate-pulse rounded-lg bg-[#0c1220]" />
+                                        </td>
+                                    </tr>
+                                ))}
 
+                                {coinsError && (
+                                    <tr>
+                                        <td colSpan={6} className="rounded-2xl border border-red-500/10 bg-red-500/[0.04] p-6 text-center">
+                                            <p className="text-sm text-red-400">Failed to load market data.</p>
+                                            <button
+                                                onClick={() => refetch()}
+                                                className="mt-3 text-xs text-blue-400 hover:text-blue-300"
+                                            >
+                                                Try again
+                                            </button>
+                                        </td>
+                                    </tr>
+                                )}
+
+                                {!coinsLoading && !coinsError && sortedCoins.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="rounded-2xl border border-white/[0.07] bg-[#0c1220] px-5 py-12 text-center">
+                                            <Search size={24} className="mx-auto mb-3 text-slate-600" />
+                                            <p className="text-sm text-slate-400">No coins found.</p>
+                                            <p className="mt-1 text-xs text-slate-600">Try a different name or symbol.</p>
+                                        </td>
+                                    </tr>
+                                )}
+
+                                {!coinsLoading && !coinsError && sortedCoins.map((coin, index) => {
+                                    const prices = coin.sparkline_in_7d?.price ?? [];
+                                    const change = coin.price_change_percentage_24h ?? 0;
+                                    const rank = (currentPage - 1) * COINS_PER_PAGE + index + 1;
+
+                                    return (
+                                        <tr key={coin.id} className="group bg-[#0c1220]/90 text-sm transition-colors hover:bg-[#10192a]">
+                                            <td className="rounded-l-xl border-y border-l border-white/[0.07] px-5 py-4">
+                                                <Link
+                                                    to={`/coins/${coin.id}`}
+                                                    className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                                >
+                                                    <span className="w-7 shrink-0 text-xs tabular-nums text-slate-500">#{rank}</span>
+                                                    <img src={coin.image} alt={coin.name} className="h-10 w-10 shrink-0 rounded-full" />
+                                                    <div className="min-w-0">
+                                                        <p className="truncate font-semibold text-white transition group-hover:text-blue-400">{coin.name}</p>
+                                                        <p className="mt-0.5 text-xs uppercase text-slate-500">{coin.symbol}</p>
+                                                    </div>
+                                                </Link>
+                                            </td>
+                                            <td className="border-y border-white/[0.07] px-4 py-4 text-right font-semibold tabular-nums text-white">
+                                                {formatUSD(coin.current_price)}
+                                            </td>
+                                            <td className={`border-y border-white/[0.07] px-4 py-4 text-right font-medium tabular-nums ${change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                                                <span className="inline-flex items-center justify-end gap-1">
+                                                    {change >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                                                    {change > 0 ? "+" : ""}{change.toFixed(2)}%
+                                                </span>
+                                            </td>
+                                            <td className="border-y border-white/[0.07] px-4 py-4 text-right tabular-nums text-slate-300">
+                                                {formatCompactUSD(coin.total_volume)}
+                                            </td>
+                                            <td className="border-y border-white/[0.07] px-4 py-4 text-right tabular-nums text-slate-300">
+                                                {formatCompactUSD(coin.market_cap)}
+                                            </td>
+                                            <td className="rounded-r-xl border-y border-r border-white/[0.07] px-5 py-4">
+                                                <div className="flex justify-end"><Sparkline prices={prices} /></div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Mobile coin dropdown list */}
+                    <div className="grid gap-3 lg:hidden">
                         {coinsLoading && Array.from({ length: 7 }).map((_, i) => (
                             <div
                                 key={i}
@@ -338,10 +428,7 @@ export function Coins() {
 
                         {coinsError && (
                             <div className="rounded-2xl border border-red-500/10 bg-red-500/[0.04] p-6 text-center">
-                                <p className="text-sm text-red-400">
-                                    Failed to load market data.
-                                </p>
-
+                                <p className="text-sm text-red-400">Failed to load market data.</p>
                                 <button
                                     onClick={() => refetch()}
                                     className="mt-3 text-xs text-blue-400 hover:text-blue-300"
@@ -354,14 +441,8 @@ export function Coins() {
                         {!coinsLoading && !coinsError && sortedCoins.length === 0 && (
                             <div className="rounded-2xl border border-white/[0.07] bg-[#0c1220] px-5 py-12 text-center">
                                 <Search size={24} className="mx-auto mb-3 text-slate-600" />
-
-                                <p className="text-sm text-slate-400">
-                                    No coins found.
-                                </p>
-
-                                <p className="mt-1 text-xs text-slate-600">
-                                    Try a different name or symbol.
-                                </p>
+                                <p className="text-sm text-slate-400">No coins found.</p>
+                                <p className="mt-1 text-xs text-slate-600">Try a different name or symbol.</p>
                             </div>
                         )}
 
@@ -381,39 +462,32 @@ export function Coins() {
                                             : "border-white/[0.07] hover:border-white/[0.12]"
                                     }`}
                                 >
-                                    {/* Main coin link + separate dropdown button */}
                                     <div className="flex items-center gap-2 p-3 sm:gap-4 sm:p-4">
-
                                         <Link
                                             to={`/coins/${coin.id}`}
                                             className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:gap-4"
                                         >
-                                            <span className="w-6 shrink-0 text-xs text-slate-600">
+                                            <span className="w-6 shrink-0 text-xs tabular-nums text-slate-600">
                                                 #{rank}
                                             </span>
-
                                             <img
                                                 src={coin.image}
                                                 alt={coin.name}
                                                 className="h-9 w-9 shrink-0 rounded-full sm:h-10 sm:w-10"
                                             />
-
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-semibold text-white transition hover:text-blue-400">
+                                                <p className="truncate text-sm font-semibold text-white">
                                                     {coin.name}
                                                 </p>
-
                                                 <p className="text-xs uppercase text-slate-500">
                                                     {coin.symbol}
                                                 </p>
                                             </div>
-
-                                            <p className="shrink-0 text-right text-sm font-semibold text-white sm:text-base">
+                                            <p className="shrink-0 text-right text-sm font-semibold text-white">
                                                 {formatUSD(coin.current_price)}
                                             </p>
                                         </Link>
 
-                                        {/* Only this button expands the card */}
                                         <button
                                             type="button"
                                             onClick={() => toggleExpanded(coin.id)}
@@ -434,14 +508,12 @@ export function Coins() {
                                         </button>
                                     </div>
 
-                                    {/* Expandable market details */}
                                     {isExpanded && (
                                         <div className="border-t border-white/[0.06] px-4 pb-4 pt-4 sm:px-5">
                                             <div className="mb-4 flex items-center justify-between gap-3">
                                                 <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
                                                     Market details
                                                 </span>
-
                                                 <Link
                                                     to={`/coins/${coin.id}`}
                                                     className="text-xs font-medium text-blue-400 transition hover:text-blue-300"
@@ -450,82 +522,43 @@ export function Coins() {
                                                 </Link>
                                             </div>
 
-                                            <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+                                            <div className="mb-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        24h change
-                                                    </p>
-
+                                                    <p className="text-xs text-slate-500">24h change</p>
                                                     <span className={`mt-1 inline-flex items-center gap-1 text-sm font-medium ${
-                                                        change >= 0
-                                                            ? "text-emerald-400"
-                                                            : "text-rose-400"
+                                                        change >= 0 ? "text-emerald-400" : "text-rose-400"
                                                     }`}>
                                                         {change >= 0
                                                             ? <TrendingUp size={14} />
                                                             : <TrendingDown size={14} />
                                                         }
-
-                                                        {change > 0 ? "+" : ""}
-                                                        {change.toFixed(2)}%
+                                                        {change > 0 ? "+" : ""}{change.toFixed(2)}%
                                                     </span>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        Market cap
-                                                    </p>
-
+                                                    <p className="text-xs text-slate-500">Market cap</p>
                                                     <p className="mt-1 text-sm font-medium text-slate-200">
                                                         {formatCompactUSD(coin.market_cap)}
                                                     </p>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        24h high
-                                                    </p>
-
-                                                    <p className="mt-1 text-sm text-slate-300">
-                                                        {formatUSD(coin.high_24h)}
-                                                    </p>
+                                                    <p className="text-xs text-slate-500">24h high</p>
+                                                    <p className="mt-1 text-sm text-slate-300">{formatUSD(coin.high_24h)}</p>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        24h low
-                                                    </p>
-
-                                                    <p className="mt-1 text-sm text-slate-300">
-                                                        {formatUSD(coin.low_24h)}
-                                                    </p>
+                                                    <p className="text-xs text-slate-500">24h low</p>
+                                                    <p className="mt-1 text-sm text-slate-300">{formatUSD(coin.low_24h)}</p>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        7d high
-                                                    </p>
-
-                                                    <p className="mt-1 text-sm text-slate-300">
-                                                        {formatUSD(high)}
-                                                    </p>
+                                                    <p className="text-xs text-slate-500">7d high</p>
+                                                    <p className="mt-1 text-sm text-slate-300">{formatUSD(high)}</p>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        7d low
-                                                    </p>
-
-                                                    <p className="mt-1 text-sm text-slate-300">
-                                                        {formatUSD(low)}
-                                                    </p>
+                                                    <p className="text-xs text-slate-500">7d low</p>
+                                                    <p className="mt-1 text-sm text-slate-300">{formatUSD(low)}</p>
                                                 </div>
-
                                                 <div>
-                                                    <p className="text-xs text-slate-500">
-                                                        24h volume
-                                                    </p>
-
+                                                    <p className="text-xs text-slate-500">24h volume</p>
                                                     <p className="mt-1 text-sm text-slate-300">
                                                         {formatCompactUSD(coin.total_volume)}
                                                     </p>
@@ -533,10 +566,7 @@ export function Coins() {
                                             </div>
 
                                             <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-                                                <span className="text-xs text-slate-500">
-                                                    Last 7 days
-                                                </span>
-
+                                                <span className="text-xs text-slate-500">Last 7 days</span>
                                                 <Sparkline prices={prices} />
                                             </div>
                                         </div>
