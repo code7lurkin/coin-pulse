@@ -11,6 +11,7 @@ import Home from "./screens/Homepage";
 import { PriceAlerts } from "./screens/priceAlerts";
 import { Watchlist } from "./screens/watchlist";
 import { VerifyEmail } from "./screens/VerifyEmail";
+import { PriceAlertNotifier } from "./components/PriceAlertNotifier";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ export function App() {
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <BrowserRouter>
+      <PriceAlertNotifier />
         <Routes>
           
           <Route path="/coins" element={< Coins />} />
