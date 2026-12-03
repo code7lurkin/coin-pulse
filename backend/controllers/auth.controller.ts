@@ -55,7 +55,7 @@ export const signUp: RequestHandler = async (req, res, next) => {
             .digest("hex");
 
         // Token expires in 15 minutes
-        const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        const expiresAt = new Date(Date.now() + 15*  60 * 1000);
 
         // Create unverified user
         const newUser = await session.query(
